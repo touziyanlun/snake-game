@@ -117,7 +117,7 @@ function placeFood() {
       if (!occupied.has(`${x},${y}`)) free.push({x, y});
     }
   }
-  food = free[Math.floor(Math.random() * free.length)];
+  food = free.length > 0 ? free[Math.floor(Math.random() * free.length)] : null;
 }
 
 function update() {
@@ -134,7 +134,7 @@ function update() {
   }
 
   snake.unshift(head);
-  if (head.x === food.x && head.y === food.y) {
+  if (food && head.x === food.x && head.y === food.y) {
     score += 10;
     scoreEl.textContent = '分数: ' + score;
     placeFood();
@@ -147,8 +147,10 @@ function draw() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
   // Food
-  ctx.fillStyle = '#e94560';
-  ctx.fillRect(food.x * CELL + 2, food.y * CELL + 2, CELL - 4, CELL - 4);
+  if (food) {
+    ctx.fillStyle = '#e94560';
+    ctx.fillRect(food.x * CELL + 2, food.y * CELL + 2, CELL - 4, CELL - 4);
+  }
 
   // Snake
   snake.forEach((s, i) => {
@@ -165,7 +167,7 @@ function tick() {
 function gameOver() {
   gameRunning = false;
   clearInterval(gameLoop);
-  finalScoreEl.textContent = '得分: ' + score;
+  finalScoreEl.textContent = '分数: ' + score;
   gameOverEl.style.display = 'flex';
 }
 
@@ -180,10 +182,13 @@ function start() {
 document.addEventListener('keydown', e => {
   if (!gameRunning) return;
   switch (e.key) {
-    case 'ArrowUp':    if (direction.y === 0) nextDirection = {x: 0, y: -1}; e.preventDefault(); break;
-    case 'ArrowDown':  if (direction.y === 0) nextDirection = {x: 0, y: 1}; e.preventDefault(); break;
-    case 'ArrowLeft':  if (direction.x === 0) nextDirection = {x: -1, y: 0}; e.preventDefault(); break;
-    case 'ArrowRight': if (direction.x === 0) nextDirection = {x: 1, y: 0}; e.preventDefault(); break;
+    case 'ArrowUp':    if (direction.y === 0) nextDirection = {x: 0, y: -1}; break;
+    case 'ArrowDown':  if (direction.y === 0) nextDirection = {x: 0, y: 1}; break;
+    case 'ArrowLeft':  if (direction.x === 0) nextDirection = {x: -1, y: 0}; break;
+    case 'ArrowRight': if (direction.x === 0) nextDirection = {x: 1, y: 0}; break;
+    default: return;
+  }
+  e.preventDefault();
   }
 });
 
