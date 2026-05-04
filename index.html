@@ -178,7 +178,7 @@ function start() {
   gameLoop = setInterval(tick, SPEED);
 }
 
-// Input handlers (Task 3 will add touch)
+// Keyboard input
 document.addEventListener('keydown', e => {
   if (!gameRunning) return;
   switch (e.key) {
